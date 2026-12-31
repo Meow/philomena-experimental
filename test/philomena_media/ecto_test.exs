@@ -48,7 +48,10 @@ defmodule PhilomenaMedia.EctoTest do
                # mediastat reports one frame at 25 fps for this still PNG.
                "avatar_duration" => 0.04,
                "avatar_mime_type" => "image/png",
-               "avatar_is_animated" => false
+               "avatar_is_animated" => false,
+               "avatar_video_format" => "png",
+               "avatar_audio_format" => nil,
+               "avatar_subtitle_format" => nil
              }
     end
   end

@@ -122,6 +122,9 @@ defmodule PhilomenaMedia.Ecto do
   * `duration` (float) - the duration of the media file
   * `aspect_ratio` (float) - width divided by height
   * `is_animated` (boolean) - whether the file contains animation
+  * `video_format` (String) - the codec used for visual content in the media file, or nil
+  * `audio_format` (String) - the codec used for auditory content in the media file, or nil
+  * `subtitle_format` (String) - the codec used for textual content in the media file, or nil
 
   ## Examples
 
@@ -134,6 +137,9 @@ defmodule PhilomenaMedia.Ecto do
         "avatar_duration" => 0.04,
         "avatar_aspect_ratio" => 1.0,
         "avatar_is_animated" => false
+        "avatar_video_format" => "png",
+        "avatar_audio_format" => nil,
+        "avatar_subtitle_format" => nil
       }
 
   """
@@ -150,7 +156,10 @@ defmodule PhilomenaMedia.Ecto do
       format: analysis.extension,
       duration: analysis.duration,
       mime_type: analysis.mime_type,
-      is_animated: analysis.animated?
+      is_animated: analysis.animated?,
+      video_format: analysis.video_format,
+      audio_format: analysis.audio_format,
+      subtitle_format: analysis.subtitle_format
     })
   end
 

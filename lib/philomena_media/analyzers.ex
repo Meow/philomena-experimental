@@ -69,7 +69,7 @@ defmodule PhilomenaMedia.Analyzers do
   def analyze_path(path) when is_binary(path) do
     with {:ok, mime} <- Mime.file(path),
          {:ok, analyzer} <- analyzer(mime) do
-      {:ok, analyzer.analyze(path)}
+      analyzer.analyze(path)
     else
       error ->
         error

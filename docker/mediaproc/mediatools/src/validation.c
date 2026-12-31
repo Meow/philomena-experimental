@@ -86,14 +86,23 @@ static int validate_audio_sample_format(enum AVSampleFormat format)
     }
 }
 
-int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
+int mediatools_validate_video(
+    bool *out_format_is_animated,
+    const char **out_video_format,
+    const char **out_audio_format,
+    const char **out_subtitle_format,
+    AVFormatContext *format
+)
 {
     uint64_t num_vstreams = 0;
     uint64_t num_astreams = 0;
     int64_t vstream_idx = -1;
     int64_t astream_idx = -1;
 
-    *format_is_animated = false;
+    *out_format_is_animated = false;
+    *out_video_format = NULL;
+    *out_audio_format = NULL;
+    *out_subtitle_format = NULL;
 
     for (size_t i = 0; i < format->nb_streams; ++i) {
         AVCodecParameters *codecpar = format->streams[i]->codecpar;
@@ -130,13 +139,17 @@ int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
         apar = format->streams[astream_idx]->codecpar;
 
     if (strstr(iformat->name, "matroska")) {
+        *out_format_is_animated = true;
+
         switch (vpar->codec_id) {
         default:
             printf("Bad video codec for WebM container (must be VP8 or VP9)\n");
             return false;
         case AV_CODEC_ID_VP8:
+            *out_video_format = "vp8";
+            break;
         case AV_CODEC_ID_VP9:
-            *format_is_animated = true;
+            *out_video_format = "vp9";
             break;
         }
 
@@ -151,7 +164,10 @@ int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
                 printf("Bad audio codec for WebM container (must be Opus or Vorbis)\n");
                 return false;
             case AV_CODEC_ID_VORBIS:
+                *out_audio_format = "vorbis";
+                break;
             case AV_CODEC_ID_OPUS:
+                *out_audio_format = "opus";
                 break;
             }
 
@@ -160,13 +176,30 @@ int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
                 return false;
             }
         }
+
+        for (size_t i = 0; i < format->nb_streams; ++i) {
+            AVCodecParameters *spar = format->streams[i]->codecpar;
+            if (spar->codec_type != AVMEDIA_TYPE_SUBTITLE)
+                continue;
+
+            switch (spar->codec_id) {
+            default:
+                printf("Bad subtitle codec for WebM container (must be WebVTT)\n");
+                return false;
+            case AV_CODEC_ID_WEBVTT:
+                *out_subtitle_format = "webvtt";
+                break;
+            }
+        }
     } else if (strcmp(iformat->name, "gif") == 0) {
+        *out_format_is_animated = true;
+        *out_video_format = "gif";
+
         switch (vpar->codec_id) {
         default:
             printf("Bad video codec for GIF container (must be GIF)\n");
             return false;
         case AV_CODEC_ID_GIF:
-            *format_is_animated = true;
             break;
         }
 
@@ -175,6 +208,8 @@ int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
             return false;
         }
     } else if (strcmp(iformat->name, "image2") == 0 || strcmp(iformat->name, "jpeg_pipe") == 0) {
+        *out_video_format = "jpeg";
+
         switch (vpar->codec_id) {
         default:
             printf("Bad video codec for JPEG container (must be JPEG)\n");
@@ -190,6 +225,8 @@ int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
             return false;
         }
     } else if (strcmp(iformat->name, "png_pipe") == 0 || strcmp(iformat->name, "apng") == 0) {
+        *out_video_format = "png";
+
         switch (vpar->codec_id) {
         default:
             printf("Bad video codec for PNG container (must be PNG)\n");
@@ -197,7 +234,7 @@ int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
         case AV_CODEC_ID_PNG:
             break;
         case AV_CODEC_ID_APNG:
-            *format_is_animated = true;
+            *out_format_is_animated = true;
             break;
         }
 
@@ -211,6 +248,7 @@ int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated)
             printf("Bad video codec for SVG container (must be SVG)\n");
             return false;
         case AV_CODEC_ID_SVG:
+            *out_video_format = "svg";
             // SVG can be animated, but it's beyond the scope of this parser to check that
             break;
         }

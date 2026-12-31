@@ -3,7 +3,14 @@
 
 #include <libavformat/avformat.h>
 
-int mediatools_validate_video(AVFormatContext *format, bool *format_is_animated);
+int mediatools_validate_video(
+    bool *out_format_is_animated,
+    const char **out_video_format,
+    const char **out_audio_format,
+    const char **out_subtitle_format,
+    AVFormatContext *format
+);
+
 int mediatools_validate_duration(AVRational dur);
 
 #endif

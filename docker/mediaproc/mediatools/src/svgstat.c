@@ -68,6 +68,9 @@ int main(int argc, char *argv[])
         .height = dimensions.height,
         .duration_num = 1,
         .duration_den = 25,
+        .video_format = "svg",
+        .audio_format = NULL,
+        .subtitle_format = NULL
     };
 
     print_stat(&result);

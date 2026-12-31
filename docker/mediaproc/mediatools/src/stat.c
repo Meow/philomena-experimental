@@ -37,6 +37,9 @@ static void correct_aspect_ratio(int *width, int *height, AVRational aspect_rati
 int main(int argc, char *argv[])
 {
     AVFormatContext *format = NULL;
+    const char* video_format = NULL;
+    const char* audio_format = NULL;
+    const char* subtitle_format = NULL;
     bool format_is_animated = false;
     struct stat statbuf;
     AVPacket pkt;
@@ -63,7 +66,13 @@ int main(int argc, char *argv[])
         return -1;
     }
 
-    if (!mediatools_validate_video(format, &format_is_animated)) {
+    if (!mediatools_validate_video(
+            &format_is_animated,
+            &video_format,
+            &audio_format,
+            &subtitle_format,
+            format
+        )) {
         // Error is printed by validation function
         return -1;
     }
@@ -112,6 +121,9 @@ int main(int argc, char *argv[])
         .height = height,
         .duration_num = dur.num,
         .duration_den = dur.den,
+        .video_format = video_format,
+        .audio_format = audio_format,
+        .subtitle_format = subtitle_format,
     };
 
     print_stat(&result);
