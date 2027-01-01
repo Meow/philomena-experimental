@@ -3,22 +3,28 @@
 
 static int valid_demuxer(const AVInputFormat *fmt)
 {
-    // apng:      animated PNG
-    // png_pipe:  static PNG
-    // image2:    JPEG
-    // jpeg_pipe: JPEG
-    // gif:       GIF
-    // svg_pipe:  SVG (recommended not to use this currently)
-    // matroska:  MKV/WebM
+    // apng:        animated PNG
+    // png_pipe:    static PNG
+    // image2:      JPEG
+    // jpeg_pipe:   JPEG
+    // jpegxl_pipe: JPEG XL
+    // gif:         GIF
+    // svg_pipe:    SVG (recommended not to use this currently)
+    // matroska:    MKV/WebM
+    // mov:         MP4/AVIF (ISOBMFF)
+    // webp_pipe:   WebP
 
     return
-      fmt == av_find_input_format("apng")      ||
-      fmt == av_find_input_format("png_pipe")  ||
-      fmt == av_find_input_format("image2")    ||
-      fmt == av_find_input_format("jpeg_pipe") ||
-      fmt == av_find_input_format("gif")       ||
-      fmt == av_find_input_format("svg_pipe")  ||
-      fmt == av_find_input_format("matroska");
+      fmt == av_find_input_format("apng")        ||
+      fmt == av_find_input_format("png_pipe")    ||
+      fmt == av_find_input_format("image2")      ||
+      fmt == av_find_input_format("jpeg_pipe")   ||
+      fmt == av_find_input_format("jpegxl_pipe") ||
+      fmt == av_find_input_format("gif")         ||
+      fmt == av_find_input_format("svg_pipe")    ||
+      fmt == av_find_input_format("matroska")    ||
+      fmt == av_find_input_format("mov")         ||
+      fmt == av_find_input_format("webp_pipe");
 }
 
 static const AVInputFormat *image2_demuxer()

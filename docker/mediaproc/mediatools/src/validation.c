@@ -143,13 +143,16 @@ int mediatools_validate_video(
 
         switch (vpar->codec_id) {
         default:
-            printf("Bad video codec for WebM container (must be VP8 or VP9)\n");
+            printf("Bad video codec for WebM container (must be VP8, VP9 or AV1)\n");
             return false;
         case AV_CODEC_ID_VP8:
             *out_video_format = "vp8";
             break;
         case AV_CODEC_ID_VP9:
             *out_video_format = "vp9";
+            break;
+        case AV_CODEC_ID_AV1:
+            *out_video_format = "av1";
             break;
         }
 
@@ -191,6 +194,8 @@ int mediatools_validate_video(
                 break;
             }
         }
+    } else if (strstr(iformat->name, "mov")) {
+        // If AVIF, can't be anything else
     } else if (strcmp(iformat->name, "gif") == 0) {
         *out_format_is_animated = true;
         *out_video_format = "gif";
